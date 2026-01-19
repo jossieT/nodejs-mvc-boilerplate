@@ -13,6 +13,9 @@ const blogSchema = mongoose.Schema({
     type: String,
     ref: 'User',
   },
+  coverImage: {
+    type: String,
+  },
 });
 
 const Blog = mongoose.model('Blog', blogSchema);

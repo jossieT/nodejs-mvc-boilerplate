@@ -1,20 +1,20 @@
 const winston = require('winston');
 const config = require('./config');
 const { format, createLogger, transports } = winston;
-const { combine, timestamp, printf, colorize, uncolorize } = format;
+const { combine, timestamp, printf, colorize, json } = format;
 
-const winstonFormat = printf(({ level, message, timestamp, stack }) => {
-  return `${timestamp}: ${level}: ${stack || message}`;
+const devFormat = printf(({ level, message, timestamp, stack }) => {
+  return `${timestamp} ${level}: ${stack || message}`;
 });
 
 const logger = createLogger({
   level: config.env === 'development' ? 'debug' : 'info',
-  format: combine(
-    timestamp(),
-    winstonFormat,
-    config.env === 'development' ? colorize() : uncolorize(),
-  ),
+  format:
+    config.env === 'development'
+      ? combine(timestamp(), colorize(), devFormat)
+      : combine(timestamp(), json()),
   transports: [new transports.Console()],
+  exitOnError: false,
 });
 
 module.exports = logger;

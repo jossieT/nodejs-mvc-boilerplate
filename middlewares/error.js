@@ -17,7 +17,7 @@ const errorConverter = (err, req, res, next) => {
   next(error);
 };
 
-const errorHandler = (err, req, res) => {
+const errorHandler = (err, req, res, next) => {
   let { statusCode, message } = err;
   if (config.env === 'production' && !err.isOperational) {
     statusCode = httpStatus.INTERNAL_SERVER_ERROR;
@@ -29,12 +29,32 @@ const errorHandler = (err, req, res) => {
     message,
     ...(config.env === 'development' && { stack: err.stack }),
   };
+  // attach a short message for templates or views
   res.locals.errorMessage = message;
-  if (config.env === 'development') {
-    logger.error(err);
-    //logger.error(`${statusCode} - ${err.message} - ${req.originalUrl} - ${req.method} - ${req.ip} - ${err.stack}`);
+
+  // Always log the error server-side; include request context for easier debugging
+  try {
+    logger.error({
+      message: err.message,
+      statusCode,
+      path: req.originalUrl,
+      method: req.method,
+      ip: req.ip,
+      stack: err.stack,
+    });
+  } catch (loggingErr) {
+    // If logger fails, fallback to console to avoid crashing the error handler
+     
+    console.error('Error logging failed', loggingErr);
   }
+
+  // include validation/errors array when present (backwards compatible)
+  if (err.errors) {
+    response.errors = err.errors;
+  }
+
   res.status(statusCode).send(response);
+  next();
 };
 
 module.exports = { errorHandler, errorConverter };

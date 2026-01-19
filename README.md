@@ -120,3 +120,39 @@ We welcome contributions! To get started:
 5. Open a Pull Request.
 
 ## 📖 License
+
+---
+
+## Quick Start (Production-ready notes)
+
+- Environment variables: copy `.env.example` and set secrets before running. Key variables:
+    - `NODE_ENV` — `development|production|test`
+    - `PORT` — port to listen on (default 3000)
+    - `DB_CONNECTION` — MongoDB connection string
+    - `JWT_SECRET` — secret for signing JWTs
+    - `CORS_ORIGIN` — allowed origin for CORS (use your frontend URL in production)
+
+- Health check: GET `/health` returns service status JSON for orchestration and load balancers.
+
+- Logs: request logs are in `logs/access.log` and also streamed to the configured logger (winston). Ensure log rotation in production.
+
+- Graceful shutdown: the server closes HTTP connections and the MongoDB connection on SIGTERM/SIGINT.
+
+Running:
+
+Development
+```bash
+cp .env.example .env
+npm install
+npm start
+```
+
+Production (example)
+```bash
+NODE_ENV=production npm start
+# or use a process manager like pm2 or a container runtime
+```
+
+Notes
+- This template includes sensible security defaults (Helmet, CORS, input sanitization) and a basic in-memory rate limiter. For high-scale production, replace the in-memory rate limiter with a shared store such as Redis.
+- Add CI, Dockerfile, and tests as needed for your environment.

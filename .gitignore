@@ -1,6 +1,9 @@
 # Node modules
 node_modules/
 
+#uploads folder
+uploads/
+
 # Logs
 logs/
 *.log
