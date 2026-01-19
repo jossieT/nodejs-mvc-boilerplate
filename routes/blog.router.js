@@ -3,6 +3,7 @@ const { blogController } = require('../controller');
 const { blogValidation } = require('../validations');
 const validate = require('../middlewares/validate');
 const auth = require('../middlewares/auth');
+const { upload } = require('../utils/multer');
 const router = express.Router();
 
 /**
@@ -48,6 +49,33 @@ const router = express.Router();
  *         description: Server error
  */
 
+/**
+ * @openapi
+ * '/blog/upload-image':
+ *  post:
+ *     tags:
+ *     - Blog
+ *     summary: Upload an image for a blog post
+ *     description: Endpoint to upload an image for a blog post
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         multipart/form-data:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               image:
+ *                 type: string
+ *                 format: binary
+ *     responses:
+ *       200:
+ *         description: Image uploaded successfully
+ *       400:
+ *         description: Bad request
+ *       500:
+ *         description: Server error
+ */
+
 router.post(
   '/blog',
   auth,
@@ -56,5 +84,12 @@ router.post(
 );
 
 router.get('/blog', auth, blogController.getBlog);
+
+router.post(
+  '/blog/upload-image',
+  auth,
+  upload.single('image'),
+  blogController.uploadFile,
+);
 
 module.exports = router;

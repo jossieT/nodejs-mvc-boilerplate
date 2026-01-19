@@ -17,6 +17,7 @@ module.exports = {
   email: envVars.EMAIL,
   emailPassword: envVars.EMAIL_PASS,
   secret: envVars.JWT_SECRET,
+  corsOrigin: envVars.CORS_ORIGIN,
   jwt: {
     secret: envVars.JWT_SECRET,
     accessExpirationMinutes: envVars.JWT_EXPIRATION_MINUTES || 30,

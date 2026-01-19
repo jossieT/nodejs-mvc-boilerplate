@@ -1,6 +1,7 @@
 const catchAsync = require('../utils/catchAsync');
 const { blogService } = require('../services');
 const httpStatus = require('http-status');
+const { ApiError } = require('../utils/ApiError');
 
 const getBlog = catchAsync(async (req, res) => {
   const blogs = await blogService.getBlog(req.user.id);
@@ -14,7 +15,15 @@ const createBlog = catchAsync(async (req, res) => {
     .send({ success: true, message: 'Blog created successfully', data });
 });
 
+const uploadFile = catchAsync(async (req, res) => {
+  if (!req.file) {
+    throw new ApiError(httpStatus.BAD_REQUEST, 'File is required');
+  }
+  res.status(httpStatus.OK).json({ filePath: `/uploads/${req.file.filename}` });
+});
+
 module.exports = {
   getBlog,
   createBlog,
+  uploadFile,
 };
